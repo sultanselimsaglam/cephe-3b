@@ -21,7 +21,11 @@ main{position:relative;height:100vh;overflow:hidden}canvas{display:block}
 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #mrk{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border:2px solid #fff;border-radius:50%;background:#f0a020;box-shadow:0 0 0 1.5px #17202a;pointer-events:none;display:none}
 #ip{position:absolute;right:12px;bottom:10px;font-size:14px;color:var(--mut)}
-@media(max-width:760px){body{display:block;overflow:auto}aside{height:auto}main{height:70vh}.l{font-size:13px}}
+#kart{position:absolute;left:14px;bottom:14px;z-index:2;width:330px;max-width:calc(100% - 28px);background:#fff;border:1px solid #17202a;border-radius:4px;padding:12px 14px}#kart[hidden]{display:none}
+#kart h2{margin:0 40px 8px 0;font-size:20px;line-height:1.2}#kk{position:absolute;right:4px;top:4px;min-height:40px;width:40px;border:0;background:none;font-size:24px}
+#kdl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}#kdl dt{color:var(--mut)}#kdl dd{margin:0;font-weight:500}
+#ip{max-width:calc(100% - 370px);text-align:right;background:#ffffffe0;color:var(--ink);padding:3px 8px;border-radius:3px;pointer-events:none}
+@media(max-width:760px){#ip{display:none}body{display:block;overflow:auto}aside{height:auto}main{height:70vh}.l{font-size:13px}}
 </style></head><body>
 <aside><h1>Cephe dikmesi 3B detay</h1>
 <nav id="nav"></nav>
@@ -31,7 +35,7 @@ svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <p id="oku"></p>
 <h2>Katmanlar</h2><div id="kat"></div>
 </aside>
-<main id="m"><svg id="s"></svg><div id="mrk"></div><div id="ip">Döndür: tuttuğun nokta etrafında, sol tuş · Kaydır: sağ tuş · Yaklaş: tekerlek</div></main>
+<main id="m"><svg id="s"></svg><div id="mrk"></div><section id="kart" aria-live="polite" hidden><button id="kk" aria-label="Seçimi kapat">×</button><h2 id="kad"></h2><dl id="kdl"></dl></section><div id="ip">Ölçü: parçaya tıkla, arkadaki için yeniden tıkla · Döndür: tuttuğun nokta etrafında, sol tuş · Kaydır: sağ tuş · Yaklaş: tekerlek</div></main>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -1095,7 +1099,9 @@ const mt=(c,o=1,me=.25)=>new T.MeshStandardMaterial({color:c,metalness:me,roughn
 const A=mt('#8fa0a8'),B=mt('#5f7a55'),F=mt('#c8371b'),K=mt('#1466b8'),CI=mt('#3a4046',1,.5),EK=mt('#e0a21b'),HZ=mt('#b9bec1',1,.4),BT=mt('#a9a79f',1,0),TS=mt('#9a9690',.5,0),PM=mt('#e9e4d2',1,0),TB=mt('#7d4c93'),YK=mt('#2f8f86');
 const beton=new T.Group(),tas=[];sc.add(beton);
 const ex=new T.LineBasicMaterial({color:'#2c3338',transparent:true,opacity:.45});
-let kt='dikme';function ekle(g,geo,m,kenar){const o=new T.Mesh(geo,m);o.userData.k=kt;g.add(o);if(kenar)o.add(new T.LineSegments(new T.EdgesGeometry(geo,25),ex));return o}
+// her parçanın adı ve ölçüleri; tıklanınca kartta görünür (anma ölçüleri, mm)
+let pr=null,yer='';const E=(ad,...r)=>pr={ad,r:yer?[...r,['Yer',yer]]:r,m:[]},nn=x=>String(Math.round(x*10)/10).replace('.',','),S2=['Malzeme','S235'];
+let kt='dikme';function ekle(g,geo,m,kenar){const o=new T.Mesh(geo,m);o.userData.k=kt;o.userData.e=pr;pr.m.push(o);g.add(o);if(kenar)o.add(new T.LineSegments(new T.EdgesGeometry(geo,25),ex));return o}
 // kutu: x0,x1 (çizim X), kot0,kot1, derinlik z0,z1
 const kutu=(g,x0,x1,y0,y1,z0,z1,m)=>{const b=new T.BoxGeometry(x1-x0,y1-y0,z1-z0);b.translate(X((x0+x1)/2),(y0+y1)/2,(z0+z1)/2);return ekle(g,b,m,1)};
 const sil=(g,r,a,b,eks,m,n=20)=>{const L=Math.abs(b[eks]-a[eks]),q=new T.CylinderGeometry(r,r,L,n);if(eks===0)q.rotateZ(Math.PI/2);if(eks===2)q.rotateX(Math.PI/2);q.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);return ekle(g,q,m,n<9)};
@@ -1103,58 +1109,60 @@ function plaka(g,x0,x1,y0,y1,z0,t,delik,m){const s=new T.Shape();s.moveTo(X(x0),
  for(const [cx,cy,yon,h=.95,r=.55] of delik){const p=new T.Path(),c=X(cx);if(yon==='d'){p.moveTo(c+r,cy-h);p.lineTo(c+r,cy+h);p.absarc(c,cy+h,r,0,Math.PI,false);p.lineTo(c-r,cy-h);p.absarc(c,cy-h,r,Math.PI,2*Math.PI,false)}else{p.moveTo(c-h,cy-r);p.lineTo(c+h,cy-r);p.absarc(c+h,cy,r,-Math.PI/2,Math.PI/2,false);p.lineTo(c-h,cy+r);p.absarc(c-h,cy,r,Math.PI/2,1.5*Math.PI,false)}s.holes.push(p)}
  const e=new T.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:12});e.translate(0,0,z0);return ekle(g,e,m,1)}
 // Y ekseninde cıvata: başı önde, somunu profil sırtının arkasında
-function civata(g,x,y,z,on,arka,r=.5){const c=X(x),es=kt;kt='bulon';sil(g,r,[c,y,arka-1.2],[c,y,on+.3],2,CI);sil(g,r*1.7,[c,y,on+.2],[c,y,on+.85],2,CI,6);sil(g,r*2,[c,y,on],[c,y,on+.2],2,HZ);sil(g,r*1.7,[c,y,arka-.85],[c,y,arka-.05],2,CI,6);kt=es}
+const BUL=(r,p)=>r>.6?E('Taban bulonu',['Çap',nn(r*20)+' mm (çizimden)'],['Kalite','8.8'],['Sıktığı kalınlık',nn(p)+' mm']):E('Bulon M10',['Çap','10 mm'],['Kalite','8.8'],['Sıktığı kalınlık',Math.round(p)+' mm']);
+function civata(g,x,y,z,on,arka,r=.5){const c=X(x),es=kt,e0=pr;kt='bulon';BUL(r,(on-arka)*10);sil(g,r,[c,y,arka-1.2],[c,y,on+.3],2,CI);sil(g,r*1.7,[c,y,on+.2],[c,y,on+.85],2,CI,6);sil(g,r*2,[c,y,on],[c,y,on+.2],2,HZ);sil(g,r*1.7,[c,y,arka-.85],[c,y,arka-.05],2,CI,6);kt=es;pr=e0}
 // HST2 M12 yatay: gömme 80 mm, 10 mm sac
-function dubel(g,y,z,s=0,dol=0){const es=kt;kt='anker';const q=(a,b,r,m,n)=>sil(g,r,[X(a),y,z],[X(b),y,z],0,m,n);q(956.13,967,.6,CI);q(956.13,958.4,.68,HZ);if(dol){q(965.13-s,965.63-s,1.5,EK);s-=.5}q(965.13-s,965.38-s,1.2,HZ);q(965.38-s,966.43-s,1.08,CI,6);kt=es}
+const DUB=d=>E('Ankraj HST2 M12',['Çap','12 mm'],['Etkin gömme','70 mm'],['Sıkma momenti','60 Nm'],['Doldurma seti',d?'Var':'Yok']);
+function dubel(g,y,z,s=0,dol=0){const es=kt,e0=pr;kt='anker';DUB(dol);const q=(a,b,r,m,n)=>sil(g,r,[X(a),y,z],[X(b),y,z],0,m,n);q(956.13,967,.6,CI);q(956.13,958.4,.68,HZ);if(dol){q(965.13-s,965.63-s,1.5,EK);s-=.5}q(965.13-s,965.38-s,1.2,HZ);q(965.38-s,966.43-s,1.08,CI,6);kt=es;pr=e0}
 // düşey dişli yüzey: 2 mm adım; ust>0 ise dişli pul
 function tirtik(g,x0,x1,y0,y1,z,d,ust,m){const s=new T.Shape(),n=Math.round((x1-x0)/.2),w=(x1-x0)/n;s.moveTo(X(x0),-z);for(let i=0;i<n;i++){s.lineTo(X(x0+(i+.5)*w),-z-d);s.lineTo(X(x0+(i+1)*w),-z)}if(ust){s.lineTo(X(x1),-z-ust);s.lineTo(X(x0),-z-ust)}s.closePath();const e=new T.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false});e.rotateX(-Math.PI/2);e.translate(0,y0,0);return ekle(g,e,m,0)}
 const EKLER=[[1480.94,1482.5],[2570.82,2572.38]];
 const PAR=[{a:446.64,b:1480.94,s:1348.64,h:12,w:6,t:.4,m:B},{a:1482.5,b:2570.82,s:2488.64,h:10,w:6,t:.3,m:A},{a:2572.38,b:3676.61,s:3628.64,h:10,w:6,t:.3,m:A}];
 const KAT=[[823.64,'4',0],[1373.64,'5',1],[1753.64,'6',0],[2133.64,'7',0],[2513.64,'8',1],[2893.64,'9',0],[3273.64,'10',0],[3653.64,'11',1]];
 const DERZ=[3668.89,3558.89,3455.89,3333.39,3222.14,3110.89,2988.39,2918.39,2847.89,2777.89,2684.39,2590.69,2497.19,2372.29,2247.29,2188.17,2129.07,2010.89,1888.39,1769.64,1650.92,1525.92,1463.4,1400.92,1275.89,1150.89,1088.37,1025.89,900.87,775.87,713.34,650.87,474.39];
-const TW=.8,TG=.6; // sabit braket: duvar sacı, gövde sacı (cm)
+const TW=1,TG=.6; // sabit braket: duvar sacı, gövde sacı (cm)
 const bolge=y=>PAR.findIndex(p=>y<p.b+1);
 for(const p of PAR){p.g=new T.Group();sc.add(p.g)}
 const hx=x=>980.13+(6914.84-x)/10;
 const HP=[[6912.84,72.71],[6912.84,33.3],[6911.9,30.3],[6909.39,28.54],[6877.54,18.19],[6876.84,17.24],[6876.84,-11.58],[6877.54,-12.53],[6912.84,-24.01],[6911.61,-27.81],[6876.3,-16.34],[6873.7,-14.4],[6872.84,-11.58],[6872.84,17.24],[6873.7,20],[6876.3,22],[6908.15,32.35],[6908.84,33.3],[6908.84,72.71]];
 function tutucu(g,d,z){kt='tutucu';const v=y=>d+(y-2.83)/10,c=x=>X(hx(x));
- const s=new T.Shape(HP.map(q=>new T.Vector2(c(q[0]),v(q[1])))),e=new T.ExtrudeGeometry(s,{depth:4,bevelEnabled:false});e.translate(0,0,z-2);ekle(g,e,HZ,1);
+ const s=new T.Shape(HP.map(q=>new T.Vector2(c(q[0]),v(q[1])))),e=new T.ExtrudeGeometry(s,{depth:4,bevelEnabled:false});e.translate(0,0,z-2);const gs=['Not','Yalnız gösterim; hesaba girmedi'];E('Taş tutucu, büküm sac',['Ebat','40 x 100,5 mm, derinlik 40 mm'],['Kalınlık','4 mm'],gs);ekle(g,e,HZ,1);E('Taş tutucu, arka plaka',['Ebat','40 x 100,5 mm'],['Kalınlık','2 mm'],gs);
  kutu(g,hx(6914.84),hx(6912.84),v(-27.81),v(72.71),z-2,z+2,A);
- const yy=v(52.22);sil(g,.4,[c(6932),yy,z],[c(6904),yy,z],0,CI);sil(g,.75,[c(6907.34),yy,z],[c(6902.64),yy,z],0,CI,6);sil(g,1.1,[c(6908.84),yy,z],[c(6907.34),yy,z],0,HZ);sil(g,.75,[c(6926.24),yy,z],[c(6919.44),yy,z],0,CI,6);sil(g,.8,[c(6919.44),yy,z],[c(6917.84),yy,z],0,HZ);
- sil(g,.5,[c(6891.84),d,z],[c(6858.34),d,z],0,CI);sil(g,.9,[c(6872.84),d,z],[c(6864.44),d,z],0,CI,6);kutu(g,hx(6858.34),hx(6831.84),d-.17,d+.17,z-.5,z+.5,CI);
- const px=c(6839.84);sil(g,.25,[px,v(-29.92),z],[px,v(40.08),z],1,CI);sil(g,.37,[px,v(5.58),z],[px,v(41.08),z],1,PM);sil(g,.4,[px,v(-36.92),z],[px,v(-1.42),z],1,PM)}
+ const yy=v(52.22);E('Kanada cıvata',['Çap','8 mm'],['Boy','28 mm'],gs);sil(g,.4,[c(6932),yy,z],[c(6904),yy,z],0,CI);sil(g,.75,[c(6907.34),yy,z],[c(6902.64),yy,z],0,CI,6);sil(g,1.1,[c(6908.84),yy,z],[c(6907.34),yy,z],0,HZ);sil(g,.75,[c(6926.24),yy,z],[c(6919.44),yy,z],0,CI,6);sil(g,.8,[c(6919.44),yy,z],[c(6917.84),yy,z],0,HZ);
+ E('Ayar cıvatası',['Çap','10 mm'],['Boy','33,5 mm'],['Yassı uç','26,5 x 10 x 3,4 mm'],gs);sil(g,.5,[c(6891.84),d,z],[c(6858.34),d,z],0,CI);sil(g,.9,[c(6872.84),d,z],[c(6864.44),d,z],0,CI,6);kutu(g,hx(6858.34),hx(6831.84),d-.17,d+.17,z-.5,z+.5,CI);
+ const px=c(6839.84);E('Taş pimi',['Çap','5 mm'],['Boy','70 mm'],['Kovan','Plastik, çap 7,4 mm'],gs);sil(g,.25,[px,v(-29.92),z],[px,v(40.08),z],1,CI);sil(g,.37,[px,v(5.58),z],[px,v(41.08),z],1,PM);sil(g,.4,[px,v(-36.92),z],[px,v(-1.42),z],1,PM)}
 for(const z of [0,-80]){
- kt='dikme';PAR.forEach((p,i)=>{const x0=980.13-p.h,x1=980.13,g=p.g;kutu(g,x0,x1,p.a,p.b,z-p.t,z,p.m);kutu(g,x0,x0+p.t,p.a,p.b,z-p.w,z-p.t,p.m);kutu(g,x1-p.t,x1,p.a,p.b,z-p.w,z-p.t,p.m)});
+ kt='dikme';PAR.forEach((p,i)=>{const x0=980.13-p.h,x1=980.13,g=p.g;E(`Dikme U${p.h*10}x${p.w*10}x${p.t*10}`,['Ebat',`${p.h*10} x ${p.w*10} mm`],['Kalınlık',p.t*10+' mm'],['Boy',nn((p.b-p.a)*10)+' mm'],S2);kutu(g,x0,x1,p.a,p.b,z-p.t,z,p.m);kutu(g,x0,x0+p.t,p.a,p.b,z-p.w,z-p.t,p.m);kutu(g,x1-p.t,x1,p.a,p.b,z-p.w,z-p.t,p.m)});
  for(const d of DERZ)tutucu(PAR[bolge(d)].g,d,z-3);
- for(const [k,,sab] of KAT){const y=k-25,g=PAR[bolge(y)].g,ar=z-PAR[bolge(y)].t;
-  if(sab){kt='sabit';plaka(sc,964.13+TW,981.13,y-12,y+12,z,TG,[-4,4].map(h=>[975.13,y+h,'y']),F);kutu(sc,964.13,964.13+TW,y-12,y+12,z-7.5,z+8.5,F);
-   for(const h of[-4,4]){const cy=y+h;for(const[a,b,c,d]of[[-2.8,2.8,.6,2],[-2.8,2.8,-2,-.6],[-2.8,-1.55,-.6,.6],[1.55,2.8,-.6,.6]])tirtik(sc,975.13+a,975.13+b,cy+c,cy+d,z+TG,.12,0,F);
-    kt='bulon';tirtik(g,973.13,977.13,cy-2,cy+2,z+TG+.02,.12,.6,HZ);civata(g,975.13,cy,0,z+TG+.62,ar);kt='sabit'}
-   for(const h of[-9,9])for(const d of[-4.5,5.5]){if(h<0){kutu(sc,964.13+TW,964.15+TW,y+h-1.35,y+h+1.35,z+d-.7,z+d+.7,CI);for(const q of[-1.35,1.35])sil(sc,.7,[X(964.13+TW),y+h+q,z+d],[X(964.15+TW),y+h+q,z+d],0,CI)}dubel(sc,y+h,z+d,1-TW,h>0)}}
-  else{kt='kayar';plaka(sc,965.13,981.13,y-6,y+6,z,1,[-4,4].map(h=>[975.13,y+h,'d']),K);kutu(sc,964.13,965.13,y-6,y+6,z,z+10,K);
-   for(const h of[-4,4]){civata(g,975.13,y+h,0,z+1,ar);dubel(sc,y+h,z+5.5)}}}
- kt='ek';EKLER.forEach(([a],i)=>{const o=a-10.18;plaka(PAR[i+1].g,970.13,980.13,o,o+20.5,z,.5,[[975.1,o+2.45,'d'],[975.1,o+7.65,'d']],EK);
+ for(const [k,ka,sab] of KAT){yer=ka+'. kat';const y=k-25,g=PAR[bolge(y)].g,ar=z-PAR[bolge(y)].t;
+  if(sab){kt='sabit';const ga=E('Sabit ankraj, gövde sacı',['Ebat','160 x 180 mm'],['Kalınlık','6 mm'],['Delik','2 yatay slot 11 x 30 mm, tırtıklı'],['Kaynak','a = 4 mm, iki yan'],S2);plaka(sc,964.13+TW,981.13,y-9,y+9,z,TG,[-4,4].map(h=>[975.13,y+h,'y']),F);E('Sabit ankraj, duvar sacı',['Ebat','160 x 240 mm'],['Kalınlık','10 mm'],['Delik','Üstte 2 delik Ø14, altta 2 düşey slot 14 x 30 mm'],S2);const du=pr;kutu(sc,964.13,964.13+TW,y-12,y+12,z+TG/2-8,z+TG/2+8,F);
+   for(const h of[-4,4]){const cy=y+h;pr=ga;for(const[a,b,c,d]of[[-2.8,2.8,.6,2],[-2.8,2.8,-2,-.6],[-2.8,-1.55,-.6,.6],[1.55,2.8,-.6,.6]])tirtik(sc,975.13+a,975.13+b,cy+c,cy+d,z+TG,.12,0,F);
+    kt='bulon';E('Tırtıklı pul',['Ebat','40 x 40 mm'],['Kalınlık','6 mm']);tirtik(g,973.13,977.13,cy-2,cy+2,z+TG+.02,.12,.6,HZ);civata(g,975.13,cy,0,z+TG+.62,ar);kt='sabit'}
+   for(const h of[-9,9])for(const d of[TG/2-5,TG/2+5]){pr=du;if(h<0){kutu(sc,964.13+TW,964.15+TW,y+h-.8,y+h+.8,z+d-.7,z+d+.7,CI);for(const q of[-.8,.8])sil(sc,.7,[X(964.13+TW),y+h+q,z+d],[X(964.15+TW),y+h+q,z+d],0,CI)}dubel(sc,y+h,z+d,1-TW,h>0)}}
+  else{kt='kayar';E('Kayar ankraj, gövde sacı',['Ebat','160 x 120 mm'],['Kalınlık','8 mm'],['Delik','2 düşey slot 11 x 30 mm'],S2);plaka(sc,965.13,981.13,y-6,y+6,z,.8,[-4,4].map(h=>[975.13,y+h,'d']),K);E('Kayar ankraj, duvar sacı',['Ebat','160 x 160 mm'],['Kalınlık','10 mm'],['Delik','2 delik Ø14, üst kenara 60 mm, alt kenara 100 mm'],S2);kutu(sc,964.13,965.13,y-8,y+8,z-7.6,z+8.4,K);for(const d of[-4.6,5.4])dubel(sc,y+2,z+d);
+   for(const h of[-4,4]){civata(g,975.13,y+h,0,z+.8,ar)}}}
+ yer='';kt='ek';EKLER.forEach(([a],i)=>{const o=a-10.18;E('Dikme eki laması',['Ebat','100 x 205 mm'],['Kalınlık','5 mm'],['Delik','2 düşey slot 11 x 30 mm'],S2);plaka(PAR[i+1].g,970.13,980.13,o,o+20.5,z,.5,[[975.1,o+2.45,'d'],[975.1,o+7.65,'d']],EK);
   for(const h of[2.45,7.65])civata(PAR[i].g,975.1,o+h,0,z+.5,z-PAR[i].t)});
- kt='taban';kutu(sc,959.13,989.13,443.64,445.64,z-10.5,z+4.5,TB);plaka(sc,968.13,980.13,445.64,460.64,z,1,[[971.13,454.14,'d',1.72,.83],[977.13,454.14,'d',1.72,.83]],TB);for(const bx of[971.13,977.13])civata(PAR[0].g,bx,454.14,0,z+1,z-.4,.75);
- kt='anker';for(const x of[965.13,983.13]){const c=X(x),q=(a,b,r,m,n)=>sil(sc,r,[c,a,z-3],[c,b,z-3],1,m,n);q(435.64,447.6,.6,CI);q(435.64,437.9,.68,HZ);q(445.64,445.89,1.2,HZ);q(445.89,446.94,1.08,CI,6)}
+ kt='taban';E('Taban plakası',['Ebat','300 x 150 mm'],['Kalınlık','10 mm'],['Delik','2 delik Ø14'],S2);kutu(sc,959.13,989.13,443.64,444.64,z-10.5,z+4.5,TB);E('Taban laması',['Ebat','120 x 160 mm'],['Kalınlık','10 mm'],['Delik','2 düşey slot 17 x 51 mm'],S2);plaka(sc,968.13,980.13,444.64,460.64,z,1,[[971.13,454.14,'d',1.72,.83],[977.13,454.14,'d',1.72,.83]],TB);for(const bx of[971.13,977.13])civata(PAR[0].g,bx,454.14,0,z+1,z-.4,.75);
+ kt='anker';for(const x of[965.13,983.13]){DUB(0);const c=X(x),q=(a,b,r,m,n)=>sil(sc,r,[c,a,z-3],[c,b,z-3],1,m,n);q(435.64,446.6,.6,CI);q(435.64,437.9,.68,HZ);q(444.64,444.89,1.2,HZ);q(444.89,445.94,1.08,CI,6)}
 }
 // yatay kayıt U100x60x3: gövde üstte, kanatlar aşağı; uçlarda L60x60x5, 2+2 M10
-const KAYIT=[502.8, 621.1, 739.5, 890.3, 1073.6, 1257.0, 1416.0, 1540.6, 1667.3, 1792.0, 1918.6, 2045.3, 2172.0, 2298.6, 2425.3, 2552.0, 2678.6, 2805.3, 2934.0, 3058.6, 3185.3, 3312.0, 3438.6, 3559.3];kt='kayit';for(const y of KAYIT){const P=PAR[bolge(y)],g=P.g,t=P.t;
+const KAYIT=[502.8, 621.1, 739.5, 890.3, 1073.6, 1257.0, 1416.0, 1540.6, 1667.3, 1792.0, 1918.6, 2045.3, 2172.0, 2298.6, 2425.3, 2552.0, 2678.6, 2805.3, 2934.0, 3058.6, 3185.3, 3312.0, 3438.6, 3559.3];kt='kayit';for(const y of KAYIT){const P=PAR[bolge(y)],g=P.g,t=P.t;E('Yatay kayıt U100x60x3',['Ebat','100 x 60 mm'],['Kalınlık','3 mm'],['Boy',nn((79.7-t-.2)*10)+' mm, kanatlar 734 mm'],S2);
  kutu(g,970.13,980.13,y-.3,y,-79.7,-6.3,YK);kutu(g,970.13,970.43,y-6,y-.3,-79.7,-6.3,YK);kutu(g,979.83,980.13,y-6,y-.3,-79.7,-6.3,YK);kutu(g,970.8,979.4,y-.3,y,-6.3,-t-.2,YK);
- for(const[a,b,c,d]of[[-80,-79.5,-80,-74],[-t-.5,-t,-t-6,-t]]){kutu(g,971.1,979.1,y-6.3,y-.3,a,b,HZ);kutu(g,971.1,979.1,y-.8,y-.3,c===-80?-79.5:c,c===-80?d:-t-.5,HZ)}
+ for(const[a,b,c,d]of[[-80,-79.5,-80,-74],[-t-.5,-t,-t-6,-t]]){E('Köşebent L60x60x5',['Ebat','60 x 60 mm'],['Kalınlık','5 mm'],['Boy','80 mm'],S2);kutu(g,971.1,979.1,y-6.3,y-.3,a,b,HZ);kutu(g,971.1,979.1,y-.8,y-.3,c===-80?-79.5:c,c===-80?d:-t-.5,HZ)}
  for(const x of[973.1,977.1]){civata(g,x,y-4.3,0,0,-t-.5);civata(g,x,y-4.3,0,-79.5,-80-t);
-  for(const z of[-75.8,-t-4.2]){const c=X(x);kt='bulon';sil(g,.5,[c,y-2,z],[c,y+.3,z],1,CI);sil(g,1,[c,y,z],[c,y+.2,z],1,HZ);sil(g,.85,[c,y+.2,z],[c,y+.85,z],1,CI,6);sil(g,.85,[c,y-1.6,z],[c,y-.8,z],1,CI,6);kt='kayit'}}}
-kt='tas';DERZ.forEach((d,i)=>{const ust=i?DERZ[i-1]-1.25:3676.61;const g=PAR[bolge(d)].g;for(const[a,b]of[[-122,38]])tas.push(kutu(g,986.13,989.13,d+1.25,ust,a,b,TS))});
-kt='beton';function doseme(T0,bx,t){const s=new T.Shape([[620,T0],[964.13,T0],[964.13,T0-50],[bx,T0-50],[bx,T0-17],[620,T0-17]].map(q=>new T.Vector2(X(q[0]),q[1]))),e=new T.ExtrudeGeometry(s,{depth:160,bevelEnabled:false});e.translate(0,0,-122);ekle(beton,e,BT,1)}
-KAT.forEach(k=>doseme(k[0],904.08));doseme(443.64,884.13);kutu(beton,964.13,1096,426.64,443.64,-122,38,BT);
+  for(const z of[-75.8,-t-4.2]){const c=X(x);kt='bulon';BUL(.5,8);sil(g,.5,[c,y-2,z],[c,y+.3,z],1,CI);sil(g,1,[c,y,z],[c,y+.2,z],1,HZ);sil(g,.85,[c,y+.2,z],[c,y+.85,z],1,CI,6);sil(g,.85,[c,y-1.6,z],[c,y-.8,z],1,CI,6);kt='kayit'}}}
+kt='tas';DERZ.forEach((d,i)=>{const ust=i?DERZ[i-1]-1.25:3676.61;const g=PAR[bolge(d)].g;E('Taş kaplama',['Yükseklik',nn((ust-d-1.25)*10)+' mm'],['Genişlik','1600 mm (modelde gösterilen)'],['Kalınlık','30 mm'],['Yatay derz','25 mm']);for(const[a,b]of[[-122,38]])tas.push(kutu(g,986.13,989.13,d+1.25,ust,a,b,TS))});
+kt='beton';function doseme(T0,bx,t){E('Betonarme kiriş ve döşeme',['Kiriş',`${Math.round(964.13-bx)*10} x 500 mm`],['Döşeme kalınlığı','170 mm'],['Beton','C30/37']);const s=new T.Shape([[620,T0],[964.13,T0],[964.13,T0-50],[bx,T0-50],[bx,T0-17],[620,T0-17]].map(q=>new T.Vector2(X(q[0]),q[1]))),e=new T.ExtrudeGeometry(s,{depth:160,bevelEnabled:false});e.translate(0,0,-122);ekle(beton,e,BT,1)}
+KAT.forEach(k=>{yer=k[1]+'. kat';doseme(k[0],904.08)});yer='Taban';doseme(443.64,884.13);E('Betonarme döşeme',['Kalınlık','170 mm'],['Beton','C30/37']);yer='';kutu(beton,964.13,1096,426.64,443.64,-122,38,BT);
 // kesilen görünüşte beton saydamlaşır
 const v=new T.Vector3();
 const G={
 genel:{ad:'Genel',p:[3300,2500,5500],t:[0,2060,-40],l:KAT.map(k=>[970,k[0]-25,4,k[1]+'. kat '+(k[2]?'sabit':'kayar'),k[2]?'f':'k']).concat([[975,1000,0,'U120x60x4'],[975,2000,0,'U100x60x3'],[975,3100,0,'U100x60x3'],[975,1481,0,'Ek 1'],[975,2571,0,'Ek 2']])},
-taban:{ad:'Taban',b:[434,463.6],p:[25,478,62],t:[0,449,-2],l:[[974,470,0,'U120x60x4'],[977,458,1,'Kaynaklı lama, 120x10'],[971.13,454.14,1.9,'2 bulon, düşey slotta','k'],[987,444.6,4.5,'Plaka 300x20'],[965.13,446.6,-2,'HST2 M12'],[970,446.1,0,'1 cm boşluk']]},
+taban:{ad:'Taban',b:[434,463.6],p:[25,478,62],t:[0,449,-2],l:[[974,470,0,'U120x60x4'],[977,458,1,'Kaynaklı lama, 120x10'],[971.13,454.14,1.9,'2 bulon, düşey slotta','k'],[987,444.1,4.5,'Plaka 300x10'],[965.13,445.6,-2,'HST2 M12'],[970,445.6,0,'2 cm boşluk']]},
 ek:{ad:'Dikme eki',b:[1470.42,1494.2],p:[22,1494,58],t:[0,1480,-2],l:[[975,1497,0,'U100x60x3'],[973,1465,0,'U120x60x4'],[971,1488,.5,'Ek parçası 100x205'],[980.13,1481.7,-2,'Boşluk 15,6 mm'],[975.1,1478.41,1.4,'Bulonlar düşey slotta','k']]},
-sabit:{ad:'Sabit ankraj',b:[1333.6,1363.6],p:[34,1374,52],t:[-4,1348.6,0],l:[[979.5,1339.5,.6,'T braket 240x160, gövde 6 mm','f'],[964.6,1346,8.5,'Duvar sacı 8 mm','f'],[976.5,1354,1.7,'Tırtıklı pul 40x40'],[975.13,1344.64,1.9,'M10 8.8, yatay slotta'],[966.6,1357.64,5.5,'Üst 2 HST2 M12, doldurma setli'],[966.2,1339.64,5.5,'Alt 2 HST2 M12, düşey slotta'],[975,1365,0,'U120x60x4'],[955,1348.64,12,'Ankraj kiriş ortasında']]},
-kayar:{ad:'Kayar ankraj',b:[1719.6,1737.6],p:[34,1752,48],t:[-4,1728.6,0],l:[[979.5,1724,1,'L ankraj, 10 mm','k'],[976,1732.64,1.8,'M10 8.8, düşey slotta'],[966.4,1724.64,5.5,'2 HST2 M12'],[975,1742,0,'U100x60x3']]},
+sabit:{ad:'Sabit ankraj',b:[1333.6,1363.6],p:[34,1374,52],t:[-4,1348.6,0],l:[[979.5,1341.2,.6,'Gövde sacı 160x180x6','f'],[964.6,1346,8.5,'Duvar sacı 160x240x10','f'],[976.5,1354,1.7,'Tırtıklı pul 40x40'],[975.13,1344.64,1.9,'M10 8.8, yatay slotta'],[966.6,1357.64,5.5,'Üst 2 HST2 M12, doldurma setli'],[966.2,1339.64,5.5,'Alt 2 HST2 M12, düşey slotta'],[975,1365,0,'U120x60x4'],[955,1348.64,12,'Ankraj kiriş ortasında']]},
+kayar:{ad:'Kayar ankraj',b:[1719.6,1737.6],p:[34,1752,48],t:[-4,1728.6,0],l:[[979.5,1724,.8,'Gövde sacı 160x120x8','k'],[964.9,1722,8.4,'Duvar sacı 160x160x10','k'],[976,1732.64,1.8,'M10 8.8, düşey slotta'],[966.4,1730.64,5.4,'2 HST2 M12, 20 mm yukarıda'],[975,1742,0,'U100x60x3']]},
 kayit:{ad:'Yatay kayıt',b:[1658.5,1670.3],p:[135,1742.3,-28],t:[0,1664.3,-41],l:[[975,1667.3,-40,'Yatay kayıt U100x60x3','y'],[977.1,1668.1,-4.4,'2 M10 8.8'],[979.1,1666.7,-76,'L60x60x5, boy 80'],[980,1685.3,-2,'U100x60x3']]},
 tutucu:{ad:'Taş tutucu',b:[1645.5,1659.5],p:[26,1660,38],t:[8,1652.5,-3],l:[[981,1657,-1,'Büküm tutucu'],[980.8,1655.9,-1,'Kanada cıvata'],[984.6,1650.92,-2.5,'Ayar cıvatası'],[987.63,1649,-3,'Pim'],[988,1662,0,'Taş, 3 cm'],[972,1646,0,'U100x60x3']]}};
 let sec='genel';const svg=$('s');let L=[];
@@ -1162,6 +1170,13 @@ let boy=1;function olcu(){const a=M.clientWidth/M.clientHeight;pc.aspect=a;pc.up
 function bakis(p,t){const d=Math.hypot(p[0]-t[0],p[1]-t[1],p[2]-t[2]);boy=d*Math.tan(16*Math.PI/180);oc.zoom=1;for(const c of[pc,oc])c.position.set(...p);C.target.set(...t);olcu();C.update()}
 function yon(v){const t=C.target.toArray(),d=cam===oc?boy/oc.zoom/Math.tan(16*Math.PI/180):cam.position.distanceTo(C.target);bakis([t[0]+v[0]*d,t[1]+v[1]*d,t[2]+v[2]*d],t)}
 // plan kesiti: detayın biraz altından ve üstünden keser, kesilen yüzleri doldurur
+const SE=new T.MeshStandardMaterial({color:'#b6f000',emissive:'#5f8000',roughness:.6,side:T.DoubleSide}),SS=SE.clone();SS.transparent=true;SS.opacity=.6;SS.depthWrite=false;
+let sl=null,son=[-99,-99];
+function secim(p){if(sl)for(const o of sl.m)o.material=o.userData.m0;sl=p;if(p)for(const o of p.m){o.userData.m0=o.material;o.material=o.material.transparent?SS:SE}if(bant)kapak();
+ const k=$('kart');k.hidden=!p;if(p){$('kad').textContent=p.ad;$('kdl').replaceChildren(...p.r.flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}))}}
+// aynı yere yeniden tıklanınca arkadaki parçaya geçer
+function tikla(x,y){const L=[];sc.traverse(o=>o.isMesh&&o.visible&&L.push(o));const h=vur(L,x,y,1),u=[];for(const t of[0,1])for(const i of h){const m=i.object.material,e=i.object.userData.e;if((m.transparent?1:0)===t&&e&&!u.includes(e))u.push(e)}
+ const ay=Math.hypot(x-son[0],y-son[1])<6;son=[x,y];secim(u.length?u[ay&&u.includes(sl)?(u.indexOf(sl)+1)%u.length:0]:null)}
 let bant=null;const kp=new T.Group();sc.add(kp);
 function dilim(o,y){const g=o.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count,q=[0,1,2].map(()=>new T.Vector3()),m=new Map(),a=u=>Math.round(u[0]*1e3)+','+Math.round(u[1]*1e3);
  for(let i=0;i<n;i+=3){const e=[];for(let j=0;j<3;j++)q[j].fromBufferAttribute(P,I?I.getX(i+j):i+j).applyMatrix4(o.matrixWorld);
@@ -1171,30 +1186,31 @@ function dilim(o,y){const g=o.geometry,P=g.attributes.position,I=g.index,n=I?I.c
 function kapak(){for(const o of kp.children){o.geometry.dispose();o.material!==ex&&o.material.dispose()}kp.clear();if(!bant)return;sc.updateMatrixWorld();const L=[];sc.traverse(o=>o.isMesh&&L.push(o));
  for(const o of L){const g=o.geometry;g.boundingBox||g.computeBoundingBox();const e=o.matrixWorld.elements,a=g.boundingBox.min.y*e[5]+e[13],b=g.boundingBox.max.y*e[5]+e[13],M0=o.material;
   for(const y of[bant[1]-.004,bant[0]+.004])if(a<y&&y<b)for(const h of dilim(o,y)){const s=new T.ShapeGeometry(new T.Shape(h.map(c=>new T.Vector2(c[0],-c[1]))));s.rotateX(-Math.PI/2);s.translate(0,y,0);
-   const c=new T.Mesh(s,new T.MeshBasicMaterial({color:M0.color.clone().multiplyScalar(M0===BT?.8:.55),side:T.DoubleSide,transparent:M0.transparent,opacity:M0.transparent?Math.min(1,M0.opacity*1.6):1,depthWrite:!M0.transparent}));
-   const l=new T.LineLoop(new T.BufferGeometry().setFromPoints(h.map(c=>new T.Vector3(c[0],y+.002,c[1]))),ex);for(const q of[c,l]){q.userData.k=o.userData.k;q.visible=o.visible;kp.add(q)}}}}
+   const c=new T.Mesh(s,new T.MeshBasicMaterial({color:M0.color.clone().multiplyScalar(M0===SE||M0===SS?1:M0===BT?.8:.55),side:T.DoubleSide,transparent:M0.transparent,opacity:M0.transparent?Math.min(1,M0.opacity*1.6):1,depthWrite:!M0.transparent}));
+   const l=new T.LineLoop(new T.BufferGeometry().setFromPoints(h.map(c=>new T.Vector3(c[0],y+.002,c[1]))),ex);for(const q of[c,l]){q.userData.k=o.userData.k;q.userData.e=o.userData.e;q.visible=o.visible;kp.add(q)}}}}
 function kes(b){bant=b||null;R.clippingPlanes=b?[new T.Plane(new T.Vector3(0,-1,0),b[1]),new T.Plane(new T.Vector3(0,1,0),-b[0])]:[];kapak();$('plan').setAttribute('aria-pressed',!!b)}
 function plan(){const q=G[sec];orto(true);if(!q.b){kes();return yon([0,1,.0001])}kes(q.b);const t=[q.t[0],(q.b[0]+q.b[1])/2,q.t[2]],d=Math.hypot(...q.p.map((x,i)=>x-q.t[i]));bakis([t[0],t[1]+d,t[2]+d*1e-4],t)}
 // döndürme merkezi: imlecin altındaki parça, boşsa en yakındaki
 const RC=new T.Raycaster(),mv=new T.Vector2(),yv=new T.Vector3();
-function vur(L,x,y){mv.set(x/gw*2-1,1-y/gh*2);RC.setFromCamera(mv,cam);if(cam===oc)RC.ray.origin.addScaledVector(RC.ray.direction,-19000);const h=RC.intersectObjects(L).filter(q=>!bant||q.point.y>=bant[0]&&q.point.y<=bant[1]);return[h.find(q=>!q.object.material.transparent),h[0]]}
+function vur(L,x,y,hep){mv.set(x/gw*2-1,1-y/gh*2);RC.setFromCamera(mv,cam);if(cam===oc)RC.ray.origin.addScaledVector(RC.ray.direction,-19000);const h=RC.intersectObjects(L).filter(q=>!bant||q.point.y>=bant[0]&&q.point.y<=bant[1]);return hep?h:[h.find(q=>!q.object.material.transparent),h[0]]}
 function merkez(x,y){const L=[];sc.traverse(o=>o.isMesh&&o.visible&&L.push(o));const[a,s]=vur(L,x,y);if(a)return a.point.clone();
  for(const r of[20,45,80,130,200,300])for(let i=0;i<12;i++){const u=x+r*Math.cos(i*Math.PI/6),w=y+r*Math.sin(i*Math.PI/6);if(u<0||w<0||u>gw||w>gh)continue;const q=vur(L,u,w)[0];if(q)return q.point.clone()}
  return s?s.point.clone():C.target.clone()}
 // hedefi görüntüyü değiştirmeden merkezin derinliğine al: yakınlaşma ve kaydırma da ona göre çalışır
 function derinlik(p){cam.getWorldDirection(yv);const d=cam.position.distanceTo(C.target),e=yv.dot(v.copy(p).sub(cam.position));if(cam===pc)C.target.copy(cam.position).addScaledVector(yv,Math.max(e,2));else{cam.position.addScaledVector(yv,e-d);C.target.addScaledVector(yv,e-d)}}
 let dn=null;const el=R.domElement,qa=new T.Quaternion(),qb=new T.Quaternion(),YY=new T.Vector3(0,1,0),sg=new T.Vector3();
-el.addEventListener('pointerdown',e=>{if(dn){dn=null;return}if(e.button||e.ctrlKey||e.shiftKey||e.metaKey)return;const b=el.getBoundingClientRect(),p=merkez(e.clientX-b.left,e.clientY-b.top);derinlik(p);dn={p,x:e.clientX,y:e.clientY,id:e.pointerId}});
-addEventListener('pointermove',e=>{if(!dn||e.pointerId!==dn.id)return;const k=2*Math.PI/gh,dx=(e.clientX-dn.x)*k,dy=(e.clientY-dn.y)*k;dn.x=e.clientX;dn.y=e.clientY;
+el.addEventListener('pointerdown',e=>{if(dn){dn=null;return}if(e.button||e.ctrlKey||e.shiftKey||e.metaKey)return;const b=el.getBoundingClientRect(),p=merkez(e.clientX-b.left,e.clientY-b.top);derinlik(p);dn={p,x:e.clientX,y:e.clientY,id:e.pointerId,a:e.clientX,b:e.clientY}});
+addEventListener('pointermove',e=>{if(!dn||e.pointerId!==dn.id)return;if(!dn.s){if(Math.hypot(e.clientX-dn.a,e.clientY-dn.b)<5)return;dn.s=1}const k=2*Math.PI/gh,dx=(e.clientX-dn.x)*k,dy=(e.clientY-dn.y)*k;dn.x=e.clientX;dn.y=e.clientY;
  const f=v.copy(cam.position).sub(C.target).angleTo(YY),g=Math.min(Math.PI-1e-4,Math.max(1e-4,f-dy));sg.setFromMatrixColumn(cam.matrixWorld,0);qa.setFromAxisAngle(YY,-dx).multiply(qb.setFromAxisAngle(sg,g-f));
  for(const u of[cam.position,C.target])u.sub(dn.p).applyQuaternion(qa).add(dn.p);C.update();cam.updateMatrixWorld()});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(dn&&e.pointerId===dn.id)dn=null});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(dn&&e.pointerId===dn.id){const d=dn;dn=null;if(n==='pointerup'&&!d.s){const b=el.getBoundingClientRect();tikla(d.a-b.left,d.b-b.top)}}});
+addEventListener('keydown',e=>{if(e.key==='Escape')secim(null)});$('kk').onclick=()=>secim(null);
 function orto(a){if((cam===oc)===a)return;const t=C.target.toArray(),p=cam.position.clone().sub(C.target);if(!a)p.setLength(boy/oc.zoom/Math.tan(16*Math.PI/180));cam=a?oc:pc;C.object=cam;bakis(p.add(C.target).toArray(),t);ob.textContent=a?'Ortogonal açık':'Ortogonal kapalı';ob.setAttribute('aria-pressed',a)}
 const ob=document.createElement('button');ob.className='b';ob.textContent='Ortogonal kapalı';ob.setAttribute('aria-pressed',false);ob.onclick=()=>orto(cam!==oc);$('bak').append(ob);
 for(const[a,v]of[['Kesit',[0,0,1]],['Cephe',[1,0,0]],['Plan']]){const b=document.createElement('button');b.textContent=a;if(!v)b.id='plan';b.onclick=v?()=>{kes();orto(true);yon(v)}:plan;$('bak').append(b)}
-const KL=[['dikme','Dikmeler','#5f7a55'],['sabit','Sabit ankraj T','#c8371b'],['kayar','Kayar ankraj L','#1466b8'],['anker','Ankrajlar','#3a4046'],['bulon','Bulonlar','#3a4046'],['kayit','Yatay kayıt','#2f8f86'],['ek','Ek parçası','#e0a21b'],['taban','Taban','#7d4c93'],['tutucu','Taş tutucu','#b9bec1'],['tas','Taş','#9a9690'],['beton','Beton','#a9a79f'],['eti','Etiketler','#ffffff']];
+const KL=[['dikme','Dikmeler','#5f7a55'],['sabit','Sabit ankraj T','#c8371b'],['kayar','Kayar ankraj T','#1466b8'],['anker','Ankrajlar','#3a4046'],['bulon','Bulonlar','#3a4046'],['kayit','Yatay kayıt','#2f8f86'],['ek','Ek parçası','#e0a21b'],['taban','Taban','#7d4c93'],['tutucu','Taş tutucu','#b9bec1'],['tas','Taş','#9a9690'],['beton','Beton','#a9a79f'],['eti','Etiketler','#ffffff']];
 let etA=true;for(const[k,a,c]of KL){const l=document.createElement('label'),n=document.createElement('input'),i=document.createElement('i');n.type='checkbox';n.checked=true;n.id='k-'+k;i.style.background=c;l.append(n,i,a);$('kat').append(l);n.onchange=()=>{if(k==='eti')etA=n.checked;else sc.traverse(o=>{if(o.userData.k===k)o.visible=n.checked})}}
-function git(k,ilk){sec=k;kes();const q=G[k];bakis(q.p,q.t);
+function git(k,ilk){secim(null);sec=k;kes();const q=G[k];bakis(q.p,q.t);
  for(const b of $('nav').children)b.setAttribute('aria-pressed',b.dataset.k===k);L.forEach(l=>l.e.remove());svg.replaceChildren();
  L=q.l.map(([x,y,z,t,c])=>{const e=document.createElement('div');e.className='l '+(c||'');e.textContent=t;M.append(e);const n=document.createElementNS('http://www.w3.org/2000/svg','path');n.setAttribute('stroke','#17202a');n.setAttribute('fill','none');svg.append(n);return{e,n,v:new T.Vector3(X(x),y,z),y}});
  TS.opacity=k==='genel'?.3:.16;{const s=k==='sabit'||k==='kayar';BT.transparent=s;BT.opacity=s?.3:1;BT.depthWrite=!s;BT.needsUpdate=true}oku()}
@@ -1205,6 +1221,6 @@ function oku(){const d=+$('isi').value,e=d*12e-6;$('dt').textContent=(d>0?'+':''
 $('isi').oninput=()=>{oku();kapak()};
 function etiket(w,h){const ac=etA,ys={l:[],r:[]};const q=L.map(l=>{v.copy(l.v);if(bant)v.y=Math.min(bant[1],Math.max(bant[0],v.y));v.project(cam);return{l,x:(v.x+1)*w/2,y:(1-v.y)*h/2,ok:ac&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1}}).sort((a,b)=>a.y-b.y);
  for(const o of q){const s=o.l.e.style;if(!o.ok){s.display='none';o.l.n.setAttribute('d','');continue}s.display='';const W=o.l.e.offsetWidth,sag=o.x>w/2?1:0,k=sag?'r':'l';let x=sag?Math.min(w-W-8,o.x+w*.1):Math.max(8,o.x-w*.1-W),y=Math.max(18,o.y-14);const s0=ys[k];if(s0.length)y=Math.max(y,s0[s0.length-1]+29);s0.push(y);s.transform=`translate(${x}px,${y-12}px)`;o.l.n.setAttribute('d',`M${o.x} ${o.y}L${sag?x:x+W} ${y}`)}}
-let gw=0,gh=0;(function don(){const w=M.clientWidth,h=M.clientHeight;if(w!==gw||h!==gh){gw=w;gh=h;R.setSize(w,h);olcu()}C.update();R.render(sc,cam);etiket(w,h);{const s=$('mrk').style;if(dn){v.copy(dn.p).project(cam);s.display='block';s.transform=`translate(${(v.x+1)*w/2}px,${(1-v.y)*h/2}px)`}else s.display='none'}requestAnimationFrame(don)})();
-git('genel')}
+let gw=0,gh=0;(function don(){const w=M.clientWidth,h=M.clientHeight;if(w!==gw||h!==gh){gw=w;gh=h;R.setSize(w,h);olcu()}C.update();R.render(sc,cam);etiket(w,h);{const s=$('mrk').style;if(dn&&dn.s){v.copy(dn.p).project(cam);s.display='block';s.transform=`translate(${(v.x+1)*w/2}px,${(1-v.y)*h/2}px)`}else s.display='none'}requestAnimationFrame(don)})();
+git('genel');orto(true)}
 </script></body></html>
